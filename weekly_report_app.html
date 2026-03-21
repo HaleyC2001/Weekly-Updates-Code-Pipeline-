@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CSD3 Weekly Report Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --sage: #5c7a6a;
+    --sage-light: #8aab98;
+    --sage-pale: #e8f0ec;
+    --sage-dark: #3a5248;
+    --cream: #faf8f4;
+    --warm-white: #f5f2ed;
+    --charcoal: #2c3430;
+    --mid: #667770;
+    --accent: #c97d4e;
+    --accent-light: #f0dece;
+    --red-soft: #d9534f;
+    --border: #d4ddd8;
+    --shadow: 0 2px 16px rgba(60,82,72,0.10);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--sage-dark);
+    color: white;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  header .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.45rem;
+    letter-spacing: .01em;
+  }
+  header .logo span { color: var(--sage-light); }
+  header .subtitle {
+    font-size: .8rem;
+    opacity: .65;
+    font-weight: 300;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Section cards ── */
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+    margin-bottom: 24px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.25rem;
+    color: var(--sage-dark);
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: .875rem;
+    color: var(--mid);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* ── Upload zones ── */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 620px) { .upload-grid { grid-template-columns: 1fr; } }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--warm-white);
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--sage);
+    background: var(--sage-pale);
+  }
+  .upload-zone.has-file {
+    border-color: var(--sage);
+    border-style: solid;
+    background: var(--sage-pale);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .upload-label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--sage-dark);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    margin-bottom: 4px;
+  }
+  .upload-hint {
+    font-size: .75rem;
+    color: var(--mid);
+  }
+  .upload-filename {
+    font-size: .75rem;
+    color: var(--sage-dark);
+    font-weight: 500;
+    margin-top: 6px;
+    word-break: break-all;
+  }
+
+  /* ── Target inputs ── */
+  .targets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 620px) { .targets-grid { grid-template-columns: 1fr; } }
+
+  .input-group label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--mid);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 6px;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem;
+    color: var(--charcoal);
+    background: var(--warm-white);
+    transition: border-color .2s;
+    outline: none;
+  }
+  .input-group input:focus { border-color: var(--sage); background: white; }
+  .input-group .hint {
+    font-size: .72rem;
+    color: var(--mid);
+    margin-top: 4px;
+  }
+
+  /* ── Generate button ── */
+  .btn-generate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 16px;
+    background: var(--sage-dark);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    cursor: pointer;
+    transition: background .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn-generate:hover:not(:disabled) { background: var(--sage); }
+  .btn-generate:active:not(:disabled) { transform: scale(.99); }
+  .btn-generate:disabled { opacity: .55; cursor: not-allowed; }
+
+  /* ── Progress / status ── */
+  .status-area {
+    display: none;
+    margin-top: 20px;
+  }
+  .status-area.visible { display: block; }
+
+  .progress-bar-wrap {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--sage);
+    border-radius: 99px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+
+  .step-list { list-style: none; }
+  .step-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .875rem;
+    color: var(--mid);
+    padding: 5px 0;
+    transition: color .3s;
+  }
+  .step-list li.active { color: var(--charcoal); font-weight: 500; }
+  .step-list li.done { color: var(--sage); }
+  .step-list li.error { color: var(--red-soft); }
+  .step-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+  /* ── Results ── */
+  .results-card {
+    display: none;
+    background: white;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--sage);
+    box-shadow: var(--shadow);
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    animation: fadeUp .4s ease;
+  }
+  .results-card.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .results-card .card-title { color: var(--sage-dark); }
+
+  /* tables */
+  .table-section { margin-top: 28px; }
+  .table-section h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--sage-dark);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .83rem;
+  }
+  th {
+    background: var(--sage-pale);
+    color: var(--sage-dark);
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 12px;
+    font-size: .76rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--charcoal);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td { font-weight: 600; background: var(--warm-white); }
+
+  .tag-ok  { color: var(--sage-dark); font-weight: 600; }
+  .tag-warn { color: var(--accent); font-weight: 600; }
+
+  /* download btn */
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: background .2s;
+    text-decoration: none;
+  }
+  .btn-download:hover { background: #b5693e; }
+
+  /* alert banner */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: .875rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-warn { background: var(--accent-light); color: #8a4e28; border: 1px solid #e0b898; }
+  .alert-error { background: #fdecea; color: #9b2f2b; border: 1px solid #f5b8b5; }
+  .alert-success { background: var(--sage-pale); color: var(--sage-dark); border: 1px solid var(--sage-light); }
+
+  /* spinner */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255,255,255,.35);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  /* ── How it works ── */
+  .how-steps {
+    display: flex;
+    gap: 0;
+    margin-top: 6px;
+  }
+  .how-step {
+    flex: 1;
+    text-align: center;
+    padding: 0 8px;
+    position: relative;
+  }
+  .how-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 14px;
+    color: var(--border);
+    font-size: 1.2rem;
+  }
+  .how-num {
+    width: 32px; height: 32px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--sage-dark);
+    margin: 0 auto 8px;
+  }
+  .how-text {
+    font-size: .78rem;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">CSD3 <span>Weekly Report</span></div>
+  </div>
+  <div class="subtitle">Automated Report Generator</div>
+</header>
+
+<main>
+
+  <!-- How it works -->
+  <div class="card" style="padding: 24px 36px;">
+    <div class="card-title" style="margin-bottom:16px;">How it works</div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text">Upload your 3 Excel files</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text">Enter target student numbers</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text">Click Generate Report</div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text">Preview & download Excel</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 1: Upload Files -->
+  <div class="card">
+    <div class="card-title">Step 1 — Upload Excel Files</div>
+    <div class="card-desc">Upload the three weekly report Excel files exported from your system. All files stay in your browser and are never sent to a server.</div>
+
+    <div class="upload-grid">
+      <div class="upload-zone" id="zone-students" onclick="document.getElementById('file-students').click()">
+        <div class="upload-icon">🎒</div>
+        <div class="upload-label">Students File</div>
+        <div class="upload-hint">Students_CSD3_Weekly...</div>
+        <div class="upload-filename" id="name-students">No file selected</div>
+        <input type="file" id="file-students" accept=".xlsx,.xls" onchange="handleFile('students', this)"/>
+      </div>
+
+      <div class="upload-zone" id="zone-adults" onclick="document.getElementById('file-adults').click()">
+        <div class="upload-icon">👨‍👩‍👧</div>
+        <div class="upload-label">Adults File</div>
+        <div class="upload-hint">Adults_CSD3_Weekly...</div>
+        <div class="upload-filename" id="name-adults">No file selected</div>
+        <input type="file" id="file-adults" accept=".xlsx,.xls" onchange="handleFile('adults', this)"/>
+      </div>
+
+      <div class="upload-zone" id="zone-all" onclick="document.getElementById('file-all').click()">
+        <div class="upload-icon">📊</div>
+        <div class="upload-label">All Sites File</div>
+        <div class="upload-hint">All_CSD3_Weekly...</div>
+        <div class="upload-filename" id="name-all">No file selected</div>
+        <input type="file" id="file-all" accept=".xlsx,.xls" onchange="handleFile('all', this)"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Target Values -->
+  <div class="card">
+    <div class="card-title">Step 2 — Target # of Students Served</div>
+    <div class="card-desc">Enter the target number of students served for each school/program group. These are used to calculate percentage metrics in the report.</div>
+
+    <div id="targets-container">
+      <div class="targets-grid">
+        <div class="input-group">
+          <label>Group 1</label>
+          <input type="number" class="target-input" placeholder="e.g. 150" value="150" min="0"/>
+        </div>
+        <div class="input-group">
+          <label>Group 2</label>
+          <input type="number" class="target-input" placeholder="e.g. 200" value="200" min="0"/>
+        </div>
+        <div class="input-group">
+          <label>Group 3</label>
+          <input type="number" class="target-input" placeholder="e.g. 100" value="100" min="0"/>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button onclick="addGroup()" style="font-family:'DM Sans',sans-serif;font-size:.82rem;background:none;border:1.5px solid var(--border);border-radius:7px;padding:7px 14px;cursor:pointer;color:var(--mid);transition:all .2s;" onmouseover="this.style.borderColor='var(--sage)';this.style.color='var(--sage-dark)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--mid)'">
+        + Add group
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 3: Generate -->
+  <div class="card">
+    <div class="card-title">Step 3 — Generate Report</div>
+    <div class="card-desc">Once all files are uploaded and targets are set, generate the processed Excel report with all summary tables.</div>
+
+    <div id="validation-msg"></div>
+
+    <button class="btn-generate" id="btn-gen" onclick="generateReport()">
+      <span>Generate Report</span>
+    </button>
+
+    <div class="status-area" id="status-area">
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <ul class="step-list" id="step-list">
+        <li id="step-1"><span class="step-icon">⏳</span> Reading uploaded Excel files…</li>
+        <li id="step-2"><span class="step-icon">⏳</span> Processing student statistics…</li>
+        <li id="step-3"><span class="step-icon">⏳</span> Calculating family component data…</li>
+        <li id="step-4"><span class="step-icon">⏳</span> Analyzing participant demographics…</li>
+        <li id="step-5"><span class="step-icon">⏳</span> Building site summary report…</li>
+        <li id="step-6"><span class="step-icon">⏳</span> Assembling Excel output…</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card" id="results-card">
+    <div class="card-title">✅ Report Ready</div>
+    <div class="card-desc">Your report has been processed. Preview the key tables below and download the full Excel file.</div>
+
+    <div id="results-content"></div>
+    <a class="btn-download" id="download-link" href="#" download="Processed_Site_Tables.xlsx">
+      ⬇️ Download Excel Report
+    </a>
+  </div>
+
+</main>
+
+<!-- SheetJS for reading/writing Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+const files = { students: null, adults: null, all: null };
+
+// ─── File upload handling ─────────────────────────────────────────────────────
+function handleFile(key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  files[key] = file;
+  document.getElementById('name-' + key).textContent = file.name;
+  document.getElementById('zone-' + key).classList.add('has-file');
+  // Update zone icon
+  const icons = { students: '✅', adults: '✅', all: '✅' };
+  document.querySelector('#zone-' + key + ' .upload-icon').textContent = '✅';
+}
+
+// ─── Add target group ─────────────────────────────────────────────────────────
+let groupCount = 3;
+function addGroup() {
+  groupCount++;
+  const container = document.getElementById('targets-container');
+  const grid = container.querySelector('.targets-grid');
+  const div = document.createElement('div');
+  div.className = 'input-group';
+  div.innerHTML = `<label>Group ${groupCount}</label><input type="number" class="target-input" placeholder="e.g. 100" min="0"/>`;
+  grid.appendChild(div);
+}
+
+// ─── Validation ───────────────────────────────────────────────────────────────
+function validate() {
+  const msgs = [];
+  if (!files.students) msgs.push('Students Excel file is missing.');
+  if (!files.adults)   msgs.push('Adults Excel file is missing.');
+  if (!files.all)      msgs.push('All Sites Excel file is missing.');
+  const targets = [...document.querySelectorAll('.target-input')];
+  if (targets.some(t => !t.value || isNaN(parseInt(t.value)))) {
+    msgs.push('Please fill in all target values with valid numbers.');
+  }
+  return msgs;
+}
+
+// ─── Step helpers ─────────────────────────────────────────────────────────────
+function setStep(id, state) {
+  const el = document.getElementById(id);
+  el.className = state;
+  const icons = { active: '🔄', done: '✅', error: '❌', '': '⏳' };
+  el.querySelector('.step-icon').textContent = icons[state] || '⏳';
+  if (state === 'active') el.querySelector('.step-icon').style.animation = 'spin .7s linear infinite';
+  else el.querySelector('.step-icon').style.animation = '';
+}
+function setProgress(pct) {
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ─── Read workbook from file ──────────────────────────────────────────────────
+function readWorkbook(file) {
+  return new Promise((res, rej) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+        res(wb);
+      } catch(err) { rej(err); }
+    };
+    reader.onerror = rej;
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+// ─── Sheet → array of arrays ──────────────────────────────────────────────────
+function sheetToAOA(wb, sheetName, skipRows = 0) {
+  const ws = wb.Sheets[sheetName];
+  if (!ws) throw new Error(`Sheet "${sheetName}" not found. Available: ${wb.SheetNames.join(', ')}`);
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: false });
+  return skipRows > 0 ? data.slice(skipRows) : data;
+}
+
+function aoaToObjects(rows, headerRow) {
+  return rows.slice(headerRow + 1).map(row => {
+    const obj = {};
+    rows[headerRow].forEach((h, i) => { obj[h ?? `col_${i}`] = row[i] ?? null; });
+    return obj;
+  });
+}
+
+// ─── Numeric coerce ───────────────────────────────────────────────────────────
+function toNum(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+// ─── Main processing ──────────────────────────────────────────────────────────
+async function generateReport() {
+  const errs = validate();
+  const msgEl = document.getElementById('validation-msg');
+  msgEl.innerHTML = '';
+  if (errs.length) {
+    msgEl.innerHTML = `<div class="alert alert-warn">⚠️ ${errs.join('<br>')}</div>`;
+    return;
+  }
+
+  const btn = document.getElementById('btn-gen');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div><span>Processing…</span>';
+
+  document.getElementById('status-area').classList.add('visible');
+  document.getElementById('results-card').classList.remove('visible');
+
+  const targetValues = [...document.querySelectorAll('.target-input')].map(t => parseInt(t.value));
+
+  try {
+    // ── Step 1: Read files ──────────────────────────────────────────────────
+    setStep('step-1', 'active'); setProgress(5);
+    const [wbStudents, wbAdults, wbAll] = await Promise.all([
+      readWorkbook(files.students),
+      readWorkbook(files.adults),
+      readWorkbook(files.all)
+    ]);
+    setStep('step-1', 'done'); setProgress(20);
+
+    // ── Step 2: Student Summary Statistics ─────────────────────────────────
+    setStep('step-2', 'active');
+
+    // Participants By Hour Band
+    const pbyHourRaw = sheetToAOA(wbStudents, 'Participants By Hour Band');
+    // Find the header row (contains 'Site')
+    let phHeaderIdx = pbyHourRaw.findIndex(r => r.some(c => String(c||'').trim() === 'Site'));
+    if (phHeaderIdx < 0) phHeaderIdx = 4;
+    const phHeaders = pbyHourRaw[phHeaderIdx].map(h => String(h ?? '').trim());
+    const phRows = pbyHourRaw.slice(phHeaderIdx + 1).map(row => {
+      const obj = {};
+      phHeaders.forEach((h, i) => obj[h] = row[i] ?? null);
+      return obj;
+    });
+
+    const allCols   = ['0','Less Than 15','15-44','45-89','90-179','180-269','270+'];
+    const servedCols= ['Less Than 15','15-44','45-89','90-179','180-269','270+'];
+    const plus15Cols= ['15-44','45-89','90-179','180-269','270+'];
+    const plus90Cols= ['90-179','180-269','270+'];
+
+    const existingCols = phHeaders;
+    const filteredAll    = allCols.filter(c => existingCols.includes(c));
+    const filteredServed = servedCols.filter(c => existingCols.includes(c));
+    const filtered15     = plus15Cols.filter(c => existingCols.includes(c));
+    const filtered90     = plus90Cols.filter(c => existingCols.includes(c));
+
+    const subRows = phRows.filter(r => String(r['Site']||'').trim() === 'Subtotal');
+    const schoolNames = phRows
+      .filter(r => {
+        const s = String(r['Site']||'').trim();
+        return s && s !== 'Subtotal' && s !== 'Total';
+      })
+      .map(r => String(r['Site']).trim());
+
+    // Daily Site Attendance Summary — get Average column
+    const dsaRaw = sheetToAOA(wbStudents, 'Daily Site Attendance Summary');
+    let dsaHeaderIdx = dsaRaw.findIndex(r => r.some(c => String(c||'').trim() === 'Total'));
+    if (dsaHeaderIdx < 0) dsaHeaderIdx = 2;
+    const dsaHeaders = dsaRaw[dsaHeaderIdx].map(h => String(h ?? '').trim());
+    const dsaRows = dsaRaw.slice(dsaHeaderIdx + 1, dsaRaw.length - 1).map(row => {
+      const obj = {};
+      dsaHeaders.forEach((h, i) => obj[h] = row[i] ?? null);
+      return obj;
+    });
+    const avgPerDay = dsaRows.map(r => {
+      const raw = String(r['Total'] ?? '0');
+      const m = raw.match(/(\d+\.?\d*)/);
+      return m ? parseInt(m[1]) : 0;
+    });
+
+    // Build df_totals
+    const dfTotals = subRows.map((row, i) => ({
+      'School': schoolNames[i] ?? `Group ${i+1}`,
+      '[Target # of students served]': targetValues[i] ?? 0,
+      '[Total # Enrolled]': filteredAll.reduce((s, c) => s + toNum(row[c]), 0),
+      'Avg. # of Students Per Day': avgPerDay[i] ?? 0,
+      '[Total # Served]': filteredServed.reduce((s, c) => s + toNum(row[c]), 0),
+      '[Total # 15+]': filtered15.reduce((s, c) => s + toNum(row[c]), 0),
+      '[Total # 90+]': filtered90.reduce((s, c) => s + toNum(row[c]), 0),
+    }));
+
+    // Total row
+    const totalRow = {
+      'School': 'Total',
+      '[Target # of students served]': dfTotals.reduce((s,r) => s+r['[Target # of students served]'],0),
+      '[Total # Enrolled]': dfTotals.reduce((s,r) => s+r['[Total # Enrolled]'],0),
+      'Avg. # of Students Per Day': dfTotals.reduce((s,r) => s+r['Avg. # of Students Per Day'],0),
+      '[Total # Served]': dfTotals.reduce((s,r) => s+r['[Total # Served]'],0),
+      '[Total # 15+]': dfTotals.reduce((s,r) => s+r['[Total # 15+]'],0),
+      '[Total # 90+]': dfTotals.reduce((s,r) => s+r['[Total # 90+]'],0),
+    };
+    const dfTotalsAll = [...dfTotals, totalRow];
+
+    // Add formatted columns
+    dfTotalsAll.forEach(row => {
+      const target = row['[Target # of students served]'] || 1;
+      const p15 = Math.round((row['[Total # 15+]'] / target) * 100);
+      const p90 = Math.round((row['[Total # 90+]'] / target) * 100);
+      row['# of students 15+ hrs (% of Target)'] = `${row['[Total # 15+]']} (${p15}%)`;
+      row['# of students 90+ hrs (% of Target)'] = `${row['[Total # 90+]']} (${p90}%)`;
+    });
+
+    setStep('step-2', 'done'); setProgress(38);
+
+    // ── Step 3: Family Component ────────────────────────────────────────────
+    setStep('step-3', 'active');
+
+    const attRaw = sheetToAOA(wbAdults, 'Participant Attendance Hours', 2);
+    let attHeaderIdx = attRaw.findIndex(r => r.some(c => String(c||'').trim() === 'ParticipantId'));
+    if (attHeaderIdx < 0) attHeaderIdx = 0;
+    const attHeaders = attRaw[attHeaderIdx].map(h => String(h ?? '').trim());
+    const attRows = attRaw.slice(attHeaderIdx + 1).map(row => {
+      const obj = {};
+      attHeaders.forEach((h, i) => obj[h] = row[i] ?? null);
+      return obj;
+    });
+
+    // Filter active rows
+    const activeRows = attRows.filter(r => {
+      const hrs = toNum(r['HoursPresent']);
+      const pid = String(r['ParticipantId'] ?? '').replace(/\.0$/, '').trim();
+      return hrs > 0 && pid.length !== 9;
+    });
+
+    // Group by Site, count unique ParticipantId
+    const siteMap = {};
+    activeRows.forEach(r => {
+      const site = String(r['Site'] ?? 'Unknown').trim();
+      const pid  = String(r['ParticipantId'] ?? '').replace(/\.0$/, '').trim();
+      if (!siteMap[site]) siteMap[site] = new Set();
+      siteMap[site].add(pid);
+    });
+
+    const resultParents = Object.entries(siteMap).map(([site, pids]) => ({
+      'Site': site,
+      'Parents Served (Total)': pids.size
+    }));
+    const totalParents = resultParents.reduce((s, r) => s + r['Parents Served (Total)'], 0);
+    resultParents.push({ 'Site': 'Total', 'Parents Served (Total)': totalParents });
+
+    setStep('step-3', 'done'); setProgress(55);
+
+    // ── Step 4: Demographics / Missing ─────────────────────────────────────
+    setStep('step-4', 'active');
+
+    const demoRaw = sheetToAOA(wbStudents, 'Participant Demographics');
+    let demoHeaderIdx = demoRaw.findIndex(r => r.some(c => String(c||'').trim() === 'Site'));
+    if (demoHeaderIdx < 0) demoHeaderIdx = 2;
+    const demoHeaders = demoRaw[demoHeaderIdx].map(h => String(h ?? '').trim());
+    const demoRows = demoRaw.slice(demoHeaderIdx + 1).map(row => {
+      const obj = {};
+      demoHeaders.forEach((h, i) => obj[h] = row[i] ?? null);
+      return obj;
+    });
+
+    const colsCheck = ['Date Of Birth', 'Grade Level', 'Gender'];
+    const siteGroups = {};
+    demoRows.filter(r => r['Site'] && String(r['Site']).trim()).forEach(r => {
+      const site = String(r['Site']).trim();
+      if (!siteGroups[site]) siteGroups[site] = [];
+      siteGroups[site].push(r);
+    });
+
+    const missingSummaryRows = Object.entries(siteGroups).map(([site, rows]) => {
+      const entry = { 'Site': site };
+      colsCheck.forEach(col => {
+        const missingCount = rows.filter(r => {
+          const v = String(r[col] ?? '').trim();
+          if (col === 'Gender') return !['Male','Female','Non-Binary'].includes(v);
+          return !v || v.toLowerCase() === 'not entered';
+        }).length;
+        entry[col + ' Missing'] = missingCount;
+      });
+      // PID checks
+      entry['ParticipantID Missing'] = rows.filter(r => !String(r['ParticipantID']??'').match(/^[12]\d{8}$/)).length;
+      entry['OSIS Mismatch'] = rows.filter(r => String(r['ParticipantID']??'') !== String(r['State ParticipantID']??'')).length;
+      return entry;
+    });
+
+    // Young DOB
+    const youngDOBRows = demoRows.filter(r => {
+      const dob = r['Date Of Birth'];
+      if (!dob) return false;
+      const y = new Date(dob).getFullYear();
+      return y > 2023;
+    });
+
+    setStep('step-4', 'done'); setProgress(70);
+
+    // ── Step 5: Site Summary ────────────────────────────────────────────────
+    setStep('step-5', 'active');
+
+    const actRaw = sheetToAOA(wbAll, 'Activity-Session Details', 2);
+    const enrRaw = sheetToAOA(wbAll, 'Session Enrollment by Session', 2);
+    // Try both possible sheet name truncations
+    let attSummaryRaw;
+    try { attSummaryRaw = sheetToAOA(wbAll, 'Daily Activity Attendance Summa', 4); }
+    catch(e) {
+      try { attSummaryRaw = sheetToAOA(wbAll, 'Daily Activity Attendance Summary', 4); }
+      catch(e2) { attSummaryRaw = []; }
+    }
+
+    function findHeaderRow(rows, key) {
+      const idx = rows.findIndex(r => r.some(c => String(c||'').trim() === key));
+      return idx >= 0 ? idx : 0;
+    }
+
+    function parseSheet(raw, colsWanted) {
+      if (!raw.length) return [];
+      const hIdx = findHeaderRow(raw, colsWanted[0]);
+      const headers = raw[hIdx].map(h => String(h ?? '').trim());
+      return raw.slice(hIdx + 1).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = row[i] ?? null);
+        return obj;
+      });
+    }
+
+    const dfAct = parseSheet(actRaw, ['Site','Activity','Session']);
+    const dfEnr = parseSheet(enrRaw, ['Site','Activity','Session']);
+    const dfAtt = parseSheet(attSummaryRaw, ['Site','Activity','Session']);
+
+    const today = new Date(); today.setHours(0,0,0,0);
+
+    const sites = [...new Set(dfAct.map(r => String(r['Site']||'').trim())
+      .filter(s => s && !s.startsWith('Total') && !s.startsWith('Average')))];
+
+    const siteTables = {};
+    sites.forEach(site => {
+      const actSite = dfAct.filter(r => String(r['Site']||'').trim() === site);
+      const enrSite = dfEnr.filter(r => String(r['Site']||'').trim() === site);
+      const attSite = dfAtt.filter(r => String(r['Site']||'').trim() === site);
+
+      // Merge on Activity + Session
+      const merged = actSite.map(aRow => {
+        const key = (String(aRow['Activity']||'') + '|||' + String(aRow['Session']||'')).toLowerCase();
+        const eRow = enrSite.find(e => (String(e['Activity']||'')+'|||'+String(e['Session']||'')).toLowerCase() === key) || {};
+        const tRow = attSite.find(t => (String(t['Activity']||'')+'|||'+String(t['Session']||'')).toLowerCase() === key) || {};
+
+        const startDate = aRow['Session Start Date'] ? new Date(aRow['Session Start Date']) : null;
+        if (startDate && startDate >= today) return null; // future session
+
+        const avgVal = tRow['Total'] ? String(tRow['Total']).replace('Average:','').trim() : '-';
+        const avgNum = parseFloat(avgVal);
+
+        return {
+          'Activity': aRow['Activity'] ?? '-',
+          'Session': aRow['Session'] ?? '-',
+          'Days Scheduled': aRow['Days Scheduled'] ?? '-',
+          'Enrolled Participants': eRow['Enrolled Count'] ?? eRow['Enrolled Participant'] ?? '-',
+          'Avg Daily Attendance': isNaN(avgNum) ? '-' : avgNum,
+        };
+      }).filter(Boolean);
+
+      siteTables[site] = merged;
+    });
+
+    setStep('step-5', 'done'); setProgress(85);
+
+    // ── Step 6: Build Excel ─────────────────────────────────────────────────
+    setStep('step-6', 'active');
+
+    const wb = XLSX.utils.book_new();
+
+    // Student Statistics sheet
+    const studentCols = ['School','[Target # of students served]','[Total # Enrolled]','Avg. # of Students Per Day','[Total # Served]','# of students 15+ hrs (% of Target)','# of students 90+ hrs (% of Target)'];
+    const studentData = [studentCols, ...dfTotalsAll.map(r => studentCols.map(c => r[c] ?? ''))];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(studentData), 'Student Statistics');
+
+    // Parents Served
+    const parCols = ['Site','Parents Served (Total)'];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([parCols, ...resultParents.map(r => parCols.map(c => r[c]))]), 'Parents Served Summary');
+
+    // Missing Summary
+    if (missingSummaryRows.length) {
+      const mCols = Object.keys(missingSummaryRows[0]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([mCols, ...missingSummaryRows.map(r => mCols.map(c => r[c]))]), 'Missing Summary');
+    }
+
+    // Young DOB
+    if (youngDOBRows.length) {
+      const yCols = demoHeaders.filter(h => h);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([yCols, ...youngDOBRows.map(r => yCols.map(c => r[c]))]), 'Young DOB');
+    }
+
+    // Site tables
+    Object.entries(siteTables).forEach(([site, rows]) => {
+      if (!rows.length) return;
+      const sCols = ['Activity','Session','Days Scheduled','Enrolled Participants','Avg Daily Attendance'];
+      const sheetName = site.slice(0,31).replace(/[:\\/\?\*\[\]]/g,'');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([sCols, ...rows.map(r => sCols.map(c => r[c]))]), sheetName);
+    });
+
+    const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([wbOut], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    document.getElementById('download-link').href = url;
+
+    setStep('step-6', 'done'); setProgress(100);
+
+    // ── Render preview ──────────────────────────────────────────────────────
+    renderResults(dfTotalsAll, studentCols, resultParents, missingSummaryRows, siteTables);
+
+    document.getElementById('results-card').classList.add('visible');
+    document.getElementById('results-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch(err) {
+    console.error(err);
+    document.getElementById('validation-msg').innerHTML =
+      `<div class="alert alert-error">❌ Error: ${err.message}</div>`;
+    // Mark any active step as error
+    ['step-1','step-2','step-3','step-4','step-5','step-6'].forEach(id => {
+      if (document.getElementById(id).className === 'active') setStep(id, 'error');
+    });
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Generate Report</span>';
+  }
+}
+
+// ─── Render preview ───────────────────────────────────────────────────────────
+function renderResults(dfTotals, cols, resultParents, missingSummary, siteTables) {
+  const el = document.getElementById('results-content');
+
+  // Student statistics table
+  let html = `<div class="table-section">
+    <h3>📚 Student Summary Statistics</h3>
+    <div class="table-wrap"><table>
+    <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+    <tbody>`;
+  dfTotals.forEach((row, i) => {
+    const isTotal = row['School'] === 'Total';
+    html += `<tr class="${isTotal ? 'total-row' : ''}">`;
+    cols.forEach(c => {
+      let val = row[c] ?? '-';
+      html += `<td>${val}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  // Parents served
+  html += `<div class="table-section">
+    <h3>👨‍👩‍👧 Parents Served Summary</h3>
+    <div class="table-wrap"><table>
+    <thead><tr><th>Site</th><th>Parents Served (Total)</th></tr></thead>
+    <tbody>`;
+  resultParents.forEach(r => {
+    const isTotal = r['Site'] === 'Total';
+    html += `<tr class="${isTotal ? 'total-row' : ''}"><td>${r['Site']}</td><td>${r['Parents Served (Total)']}</td></tr>`;
+  });
+  html += '</tbody></table></div></div>';
+
+  // Missing summary
+  if (missingSummary.length) {
+    const mCols = Object.keys(missingSummary[0]);
+    html += `<div class="table-section">
+      <h3>⚠️ Missing Data Summary by School</h3>
+      <div class="table-wrap"><table>
+      <thead><tr>${mCols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>`;
+    missingSummary.forEach(r => {
+      html += '<tr>' + mCols.map(c => {
+        const v = r[c];
+        const styled = typeof v === 'number' && v > 0 ? `<span class="tag-warn">${v}</span>` : (v ?? '-');
+        return `<td>${styled}</td>`;
+      }).join('') + '</tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+
+  // Site summary — first 3 sites preview
+  const previewSites = Object.entries(siteTables).slice(0, 3);
+  if (previewSites.length) {
+    html += `<div class="table-section"><h3>📍 Site Summary (Preview — first 3 sites)</h3>`;
+    previewSites.forEach(([site, rows]) => {
+      if (!rows.length) return;
+      const sCols = ['Activity','Session','Days Scheduled','Enrolled Participants','Avg Daily Attendance'];
+      html += `<p style="font-weight:600;font-size:.82rem;color:var(--sage-dark);margin:12px 0 6px;">${site}</p>
+        <div class="table-wrap"><table>
+        <thead><tr>${sCols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>`;
+      rows.slice(0,5).forEach(r => {
+        html += '<tr>' + sCols.map(c => `<td>${r[c] ?? '-'}</td>`).join('') + '</tr>';
+      });
+      if (rows.length > 5) html += `<tr><td colspan="${sCols.length}" style="color:var(--mid);font-style:italic;">…and ${rows.length - 5} more rows in the download</td></tr>`;
+      html += '</tbody></table></div>';
+    });
+    html += '</div>';
+  }
+
+  el.innerHTML = html;
+}
+</script>
+</body>
+</html>
